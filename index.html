@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSD Tajikistan — Официальный портал</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dsdRed: '#dd0000',
+                        dsdGold: '#ffcc00',
+                        dsdDark: '#111827',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome для иконок -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans antialiased min-h-screen flex flex-col justify-between">
+
+    <!-- Header / Шапка сайта -->
+    <header class="bg-dsdDark text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-dsdRed text-white font-black text-xl px-3 py-1 rounded shadow">DSD</div>
+                <div>
+                    <span class="font-bold text-lg tracking-wider" data-i18n="nav_title">Tajikistan</span>
+                    <span class="block text-xs text-gray-400" data-i18n="nav_subtitle">Deutsches Sprachdiplom</span>
+                </div>
+            </div>
+
+            <!-- Навигация и переключатели -->
+            <div class="hidden md:flex items-center space-x-6">
+                <a href="#about" class="hover:text-dsdGold transition" data-i18n="menu_about">О проекте</a>
+                <a href="#levels" class="hover:text-dsdGold transition" data-i18n="menu_levels">Уровни</a>
+                <a href="#schools" class="hover:text-dsdGold transition" data-i18n="menu_schools">Школы</a>
+                <a href="#redemittel" class="hover:text-dsdGold transition" data-i18n="menu_redemittel">Redemittel</a>
+                <a href="#essay-trainer" class="hover:text-dsdGold transition text-dsdGold font-semibold" data-i18n="menu_essay">Тренажер Эссе</a>
+                <a href="#faq" class="hover:text-dsdGold transition" data-i18n="menu_faq">FAQ</a>
+            </div>
+
+            <!-- Правая панель: Смена языка и авторизация -->
+            <div class="flex items-center space-x-4">
+                <!-- Выпадающий список языков -->
+                <select id="langSelect" onchange="changeLanguage(this.value)" class="bg-gray-800 text-white text-sm rounded px-2 py-1 border border-gray-700 focus:outline-none focus:border-dsdGold cursor-pointer">
+                    <option value="ru">🇷🇺 Русский</option>
+                    <option value="de">🇩🇪 Deutsch</option>
+                    <option value="tj">🇹🇯 Тоҷикӣ</option>
+                    <option value="en">🇬🇧 English</option>
+                </select>
+
+                <!-- Кнопка авторизации Google -->
+                <div id="authContainer">
+                    <button id="loginBtn" onclick="loginWithGoogle()" class="bg-white text-gray-900 px-3 py-1.5 rounded text-sm font-medium hover:bg-gray-100 transition flex items-center space-x-2 shadow">
+                        <i class="fab fa-google text-red-500"></i>
+                        <span data-i18n="login_btn">Войти</span>
+                    </button>
+                    <div id="userInfo" class="hidden flex items-center space-x-2">
+                        <img id="userAvatar" src="" alt="Avatar" class="w-8 h-8 rounded-full border border-dsdGold">
+                        <button onclick="logout()" class="text-xs bg-red-600 px-2 py-1 rounded text-white hover:bg-red-700" data-i18n="logout_btn">Выйти</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основной контент -->
+    <main class="flex-grow">
+
+        <!-- Герой-секция -->
+        <section class="bg-gradient-to-r from-gray-900 via-gray-800 to-dsdDark text-white py-16 px-4 text-center">
+            <div class="max-w-4xl mx-auto">
+                <span class="bg-dsdRed text-white text-xs uppercase px-3 py-1 rounded-full font-bold tracking-widest inline-block mb-4" data-i18n="hero_badge">Официальная программа</span>
+                <h1 class="text-4xl md:text-5xl font-extrabold mb-6" data-i18n="hero_title">Немецкий языковой диплом (DSD) в Таджикистане</h1>
+                <p class="text-lg text-gray-300 mb-8 max-w-2xl mx-auto" data-i18n="hero_desc">Бесплатный путь к высшему образованию в Германии для школьников Таджикистана. Учите язык, сдавайте экзамены и поступайте в вузы Европы.</p>
+                <div class="flex justify-center space-x-4">
+                    <a href="#essay-trainer" class="bg-dsdGold text-gray-900 font-bold px-6 py-3 rounded-lg shadow-lg hover:bg-yellow-400 transition" data-i18n="hero_btn_train">Начать тренировку</a>
+                    <a href="#schools" class="bg-transparent border-2 border-white text-white font-bold px-6 py-3 rounded-lg hover:bg-white hover:text-gray-900 transition" data-i18n="hero_btn_schools">Найти школы</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Модальное окно статуса пользователя / Заявки -->
+        <div id="statusModal" class="hidden fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 p-4">
+            <div class="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 text-center">
+                <div id="statusPending" class="hidden">
+                    <div class="text-dsdGold text-5xl mb-4"><i class="fas fa-clock"></i></div>
+                    <h3 class="text-xl font-bold mb-2" data-i18n="modal_pending_title">Заявка на рассмотрении</h3>
+                    <p class="text-gray-600 text-sm mb-6" data-i18n="modal_pending_desc">Ваш аккаунт ожидает одобрения преподавателем или администратором сайта.</p>
+                </div>
+                <div id="statusAdminPanel" class="hidden text-left">
+                    <h3 class="text-xl font-bold mb-4 text-center" data-i18n="admin_panel_title">Панель управления</h3>
+                    <div class="bg-gray-100 p-3 rounded mb-4 max-h-48 overflow-y-auto">
+                        <h4 class="font-semibold text-sm mb-2" data-i18n="admin_requests">Заявки пользователей:</h4>
+                        <div id="requestsList" class="space-y-2 text-sm">
+                            <!-- Сюда динамически подгружаются заявки -->
+                        </div>
+                    </div>
+                </div>
+                <button onclick="closeModal()" class="mt-4 bg-gray-800 text-white px-4 py-2 rounded text-sm w-full hover:bg-gray-700" data-i18n="modal_close">Закрыть</button>
+            </div>
+        </div>
+
+        <!-- Уровни DSD -->
+        <section id="levels" class="py-16 max-w-7xl mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12" data-i18n="levels_heading">Уровни экзамена DSD</h2>
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- DSD I -->
+                <div class="bg-white p-8 rounded-xl shadow-md border-t-4 border-dsdRed">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-2xl font-bold">DSD I</h3>
+                        <span class="bg-red-100 text-dsdRed text-xs font-bold px-3 py-1 rounded-full">A2 / B1</span>
+                    </div>
+                    <p class="text-gray-600 mb-4" data-i18n="dsd1_desc">Проверяет базовые и средние навыки коммуникации на немецком языке. Подходит для поступления в Studienkolleg в Германии.</p>
+                    <ul class="space-y-2 text-sm text-gray-700">
+                        <li><i class="fas fa-check text-green-500 mr-2"></i><span data-i18n="dsd1_p1">Чтение и Аудирование</span></li>
+                        <li><i class="fas fa-check text-green-500 mr-2"></i><span data-i18n="dsd1_p2">Письмо (Эссе / Письмо другу)</span></li>
+                        <li><i class="fas fa-check text-green-500 mr-2"></i><span data-i18n="dsd1_p3">Устная презентация проекта</span></li>
+                    </ul>
+                </div>
+                <!-- DSD II -->
+                <div class="bg-white p-8 rounded-xl shadow-md border-t-4 border-dsdGold">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-2xl font-bold">DSD II</h3>
+                        <span class="bg-yellow-100 text-yellow-800 text-xs font-bold px-3 py-1 rounded-full">B2 / C1</span>
+                    </div>
+                    <p class="text-gray-600 mb-4" data-i18n="dsd2_desc">Высокий академический уровень. Позволяет поступать напрямую в высшие учебные заведения Германии без дополнительных языковых экзаменов.</p>
+                    <ul class="space-y-2 text-sm text-gray-700">
+                        <li><i class="fas fa-check text-green-500 mr-2"></i><span data-i18n="dsd2_p1">Сложные аргументированные тексты</span></li>
+                        <li><i class="fas fa-check text-green-500 mr-2"></i><span data-i18n="dsd2_p2">Эссе с графиками и дискуссией</span></li>
+                        <li><i class="fas fa-check text-green-500 mr-2"></i><span data-i18n="dsd2_p3">Устная дискуссия на академические темы</span></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Школы-партнеры -->
+        <section id="schools" class="bg-gray-100 py-16 px-4">
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-3xl font-bold text-center mb-4" data-i18n="schools_heading">Школы DSD в Таджикистане</h2>
+                <p class="text-center text-gray-600 mb-8" data-i18n="schools_sub">Список учебных заведений, где официально преподается программа DSD</p>
+                <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow">
+                        <span class="text-xs text-dsdRed font-bold uppercase" data-i18n="city_dushanbe">Душанбе</span>
+                        <h4 class="font-bold text-lg mt-1">Гимназия № 53</h4>
+                        <p class="text-sm text-gray-600 mt-2" data-i18n="school_desc1">Одна из ведущих школ с углубленным изучением немецкого языка и поддержкой ZfA.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow">
+                        <span class="text-xs text-dsdRed font-bold uppercase" data-i18n="city_dushanbe">Душанбе</span>
+                        <h4 class="font-bold text-lg mt-1">Школа-интернат для одаренных детей</h4>
+                        <p class="text-sm text-gray-600 mt-2" data-i18n="school_desc2">Активный участник языковых олимпиад и проектов обмена DSD.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow">
+                        <span class="text-xs text-dsdRed font-bold uppercase" data-i18n="city_khujand">Худжанд</span>
+                        <h4 class="font-bold text-lg mt-1">Гимназия им. Пушкина</h4>
+                        <p class="text-sm text-gray-600 mt-2" data-i18n="school_desc3">Центр подготовки к экзаменам DSD I и DSD II на севере страны.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Каталог Redemittel -->
+        <section id="redemittel" class="py-16 max-w-7xl mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-4" data-i18n="redemittel_heading">Каталог фраз (Redemittel)</h2>
+            <p class="text-center text-gray-600 mb-8" data-i18n="redemittel_sub">Полезные речевые обороты для успешной сдачи письменной и устной части</p>
+            
+            <!-- Вкладки категорий -->
+            <div class="flex justify-center space-x-2 mb-6 flex-wrap gap-2">
+                <button onclick="switchRedemittel('intro', this)" class="redem-tab px-4 py-2 bg-dsdDark text-white rounded-lg text-sm font-semibold transition" data-i18n="tab_intro">Введение</button>
+                <button onclick="switchRedemittel('opinion', this)" class="redem-tab px-4 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm font-semibold transition hover:bg-gray-300" data-i18n="tab_opinion">Мнение</button>
+                <button onclick="switchRedemittel('proscons', this)" class="redem-tab px-4 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm font-semibold transition hover:bg-gray-300" data-i18n="tab_proscons">Плюсы и минусы</button>
+            </div>
+
+            <div id="redemContent" class="bg-white p-6 rounded-xl shadow-md max-w-3xl mx-auto">
+                <!-- Контент подгружается динамически через JS -->
+            </div>
+        </section>
+
+        <!-- Тренажер Эссе с таймером -->
+        <section id="essay-trainer" class="bg-gray-900 text-white py-16 px-4">
+            <div class="max-w-4xl mx-auto">
+                <div class="flex justify-between items-center mb-8 flex-wrap gap-4">
+                    <div>
+                        <h2 class="text-3xl font-bold" data-i18n="essay_heading">Тренажер Эссе (Schriftliche Kommunikation)</h2>
+                        <p class="text-gray-400 text-sm" data-i18n="essay_sub">Напишите эссе на время. Система зафиксирует затраченные минуты.</p>
+                    </div>
+                    <!-- Таймер -->
+                    <div class="bg-gray-800 border border-gray-700 px-6 py-3 rounded-xl text-center">
+                        <span class="block text-xs text-gray-400 uppercase tracking-widest" data-i18n="essay_timer_label">Осталось времени</span>
+                        <span id="timerDisplay" class="text-2xl font-mono font-bold text-dsdGold">60:00</span>
+                    </div>
+                </div>
+
+                <div class="bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-700">
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium mb-2" data-i18n="essay_topic_label">Выберите тему эссе:</label>
+                        <select id="essayTopic" class="w-full bg-gray-900 border border-gray-700 rounded p-3 text-white focus:outline-none focus:border-dsdGold">
+                            <option value="Soll man Handys in der Schule verbieten?" data-i18n="topic_1">Soll man Handys in der Schule verbieten? (Стоит ли запретить телефоны в школе?)</option>
+                            <option value="Ist Sportunterricht wirklich wichtig?" data-i18n="topic_2">Ist Sportunterricht wirklich wichtig? (Действительно ли важны уроки физкультуры?)</option>
+                            <option value="Vorteile und Nachteile von Social Media" data-i18n="topic_3">Vorteile und Nachteile von Social Media (Плюсы и минусы социальных сетей)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <button id="startTimerBtn" onclick="startEssayExam()" class="bg-dsdGold text-gray-900 font-bold px-4 py-2 rounded hover:bg-yellow-400 transition text-sm">
+                            <i class="fas fa-play mr-2"></i><span data-i18n="essay_start_btn">Начать экзамен (Запустить таймер)</span>
+                        </button>
+                    </div>
+
+                    <div class="mb-4">
+                        <textarea id="essayText" disabled rows="10" placeholder="Здесь будет ваш текст эссе..." class="w-full bg-gray-900 border border-gray-700 rounded p-4 text-white focus:outline-none focus:border-dsdGold opacity-50 cursor-not-allowed"></textarea>
+                    </div>
+
+                    <div class="flex justify-between items-center flex-wrap gap-4">
+                        <span id="wordCount" class="text-sm text-gray-400">Слов: 0</span>
+                        <button id="submitEssayBtn" disabled onclick="submitEssay()" class="bg-green-600 text-white font-bold px-6 py-2 rounded opacity-50 cursor-not-allowed transition hover:bg-green-700">
+                            <i class="fas fa-paper-plane mr-2"></i><span data-i18n="essay_submit_btn">Сдать работу</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Часто задаваемые вопросы -->
+        <section id="faq" class="py-16 max-w-4xl mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12" data-i18n="faq_heading">Часто задаваемые вопросы</h2>
+            <div class="space-y-4">
+                <div class="bg-white p-6 rounded-lg shadow-md border border-gray-200">
+                    <h3 class="font-bold text-lg mb-2" data-i18n="faq_q1">Сколько стоит сдача экзамена DSD?</h3>
+                    <p class="text-gray-600 text-sm" data-i18n="faq_a1">Для учеников официальных DSD-школ экзамен абсолютно бесплатен, так как поддерживается Федеративной Республикой Германия.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md border border-gray-200">
+                    <h3 class="font-bold text-lg mb-2" data-i18n="faq_q2">Можно ли поступить в немецкий вуз с DSD I?</h3>
+                    <p class="text-gray-600 text-sm" data-i18n="faq_a2">DSD I дает право на поступление в Studienkolleg (довузовскую подготовку). Для прямого поступления в университет необходим DSD II уровня B2/C1.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer / Подвал -->
+    <footer class="bg-dsdDark text-white py-8 border-t border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 text-center text-sm text-gray-400">
+            <p>&copy; 2026 DSD Tajikistan. All rights reserved.</p>
+            <p class="mt-2 text-xs text-gray-500">Deutsches Sprachdiplom der Kultusministerkonferenz in der Republik Tadschikistan</p>
+        </div>
+    </footer>
+
+    <!-- Firebase SDK (Modular) и Логика сайта -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, collection, getDocs, updateDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBT5zY9GkLfib88SRDGINZf4NN5gxPjBto",
+            authDomain: "dsd-tadshikistan.firebaseapp.com",
+            projectId: "dsd-tadshikistan",
+            storageBucket: "dsd-tadshikistan.firebasestorage.app",
+            messagingSenderId: "297111582783",
+            appId: "1:297111582783:web:639b7e4165d441fa70a08a",
+            measurementId: "G-1MZ3H9Z0LF"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const provider = new GoogleAuthProvider();
+
+        const SUPER_ADMIN_EMAIL = "samirdv888@gmail.com";
+
+        window.loginWithGoogle = async function() {
+            try {
+                const result = await signInWithPopup(auth, provider);
+                const user = result.user;
+                await checkAndCreateUserInFirestore(user);
+            } catch (error) {
+                console.error("Ошибка входа:", error);
+            }
+        };
+
+        window.logout = function() {
+            signOut(auth).then(() => {
+                document.getElementById("loginBtn").classList.remove("hidden");
+                document.getElementById("userInfo").classList.add("hidden");
+            });
+        };
+
+        async function checkAndCreateUserInFirestore(user) {
+            const userRef = doc(db, "users", user.uid);
+            const userSnap = await getDoc(userRef);
+
+            let role = "pending";
+            if (user.email === SUPER_ADMIN_EMAIL) {
+                role = "super_admin";
+            }
+
+            if (!userSnap.exists()) {
+                await setDoc(userRef, {
+                    name: user.displayName,
+                    email: user.email,
+                    photo: user.photoURL,
+                    role: role,
+                    createdAt: new Date().toISOString()
+                });
+            } else {
+                role = userSnap.data().role;
+                if (user.email === SUPER_ADMIN_EMAIL && role !== "super_admin") {
+                    await updateDoc(userRef, { role: "super_admin" });
+                    role = "super_admin";
+                }
+            }
+
+            handleUserInterface(user, role);
+        }
+
+        function handleUserInterface(user, role) {
+            document.getElementById("loginBtn").classList.add("hidden");
+            const userInfo = document.getElementById("userInfo");
+            userInfo.classList.remove("hidden");
+            document.getElementById("userAvatar").src = user.photoURL;
+
+            if (role === "pending") {
+                document.getElementById("statusModal").classList.remove("hidden");
+                document.getElementById("statusPending").classList.remove("hidden");
+            } else if (role === "super_admin") {
+                // Главный администратор может открыть панель заявок
+                loadAdminPanel();
+            }
+        }
+
+        window.closeModal = function() {
+            document.getElementById("statusModal").classList.add("hidden");
+        };
+
+        async function loadAdminPanel() {
+            const querySnapshot = await getDocs(collection(db, "users"));
+            const listEl = document.getElementById("requestsList");
+            listEl.innerHTML = "";
+            querySnapshot.forEach((docSnap) => {
+                const data = docSnap.data();
+                if (data.role === "pending") {
+                    listEl.innerHTML += `
+                        <div class="flex justify-between items-center bg-white p-2 rounded shadow">
+                            <span>${data.name} (${data.email})</span>
+                            <button onclick="approveUser('${docSnap.id}')" class="bg-green-500 text-white text-xs px-2 py-1 rounded">Одобрить</button>
+                        </div>
+                    `;
+                }
+            });
+            if(listEl.innerHTML !== "") {
+                document.getElementById("statusModal").classList.remove("hidden");
+                document.getElementById("statusAdminPanel").classList.remove("hidden");
+            }
+        }
+
+        window.approveUser = async function(uid) {
+            await updateDoc(doc(db, "users", uid), { role: "student" });
+            alert("Пользователь одобрен!");
+            loadAdminPanel();
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                const userRef = doc(db, "users", user.uid);
+                const userSnap = await getDoc(userRef);
+                if (userSnap.exists()) {
+                    handleUserInterface(user, userSnap.data().role);
+                }
+            }
+        });
+
+        // Экзаменационный таймер эссе
+        let timerInterval = null;
+        let timeLeft = 60 * 60; // 60 минут в секундах
+        let startTime = 0;
+
+        window.startEssayExam = function() {
+            const textarea = document.getElementById("essayText");
+            const submitBtn = document.getElementById("submitEssayBtn");
+            const startBtn = document.getElementById("startTimerBtn");
+
+            textarea.disabled = false;
+            textarea.classList.remove("opacity-50", "cursor-not-allowed");
+            submitBtn.disabled = false;
+            submitBtn.classList.remove("opacity-50", "cursor-not-allowed");
+            startBtn.disabled = true;
+            startBtn.classList.add("opacity-50");
+
+            startTime = Date.now();
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    alert("Время вышло!");
+                    submitEssay();
+                    return;
+                }
+                timeLeft--;
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                document.getElementById("timerDisplay").innerText = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        };
+
+        const essayInput = document.getElementById("essayText");
+        essayInput.addEventListener("input", function() {
+            const text = this.value.trim();
+            const words = text === "" ? 0 : text.split(/\s+/).length;
+            document.getElementById("wordCount").innerText = `Слов: ${words}`;
+        });
+
+        window.submitEssay = async function() {
+            clearInterval(timerInterval);
+            const timeSpentSeconds = Math.floor((Date.now() - startTime) / 1000);
+            const minutesSpent = Math.floor(timeSpentSeconds / 60);
+            const secondsSpent = timeSpentSeconds % 60;
+            const text = essayInput.value;
+            const topic = document.getElementById("essayTopic").value;
+
+            const currentUser = auth.currentUser;
+            if (currentUser) {
+                try {
+                    await setDoc(doc(collection(db, "essays")), {
+                        uid: currentUser.uid,
+                        email: currentUser.email,
+                        topic: topic,
+                        text: text,
+                        timeSpent: `${minutesSpent} мин ${secondsSpent} сек`,
+                        submittedAt: new Date().toISOString()
+                    });
+                    alert(`Работа успешно сдана! Затрачено времени: ${minutesSpent} мин ${secondsSpent} сек.`);
+                    location.reload();
+                } catch (e) {
+                    console.error("Ошибка отправки эссе:", e);
+                }
+            } else {
+                alert("Пожалуйста, войдите в систему перед отправкой эссе!");
+            }
+        };
+    </script>
+
+    <!-- Мультиязычный словарь и логика перевода -->
+    <script>
+        const translations = {
+            ru: {
+                nav_title: "Tajikistan",
+                nav_subtitle: "Deutsches Sprachdiplom",
+                menu_about: "О проекте",
+                menu_levels: "Уровни",
+                menu_schools: "Школы",
+                menu_redemittel: "Redemittel",
+                menu_essay: "Тренажер Эссе",
+                menu_faq: "FAQ",
+                login_btn: "Войти",
+                logout_btn: "Выйти",
+                hero_badge: "Официальная программа",
+                hero_title: "Немецкий языковой диплом (DSD) в Таджикистане",
+                hero_desc: "Бесплатный путь к высшему образованию в Германии для школьников Таджикистана. Учите язык, сдавайте экзамены и поступайте в вузы Европы.",
+                hero_btn_train: "Начать тренировку",
+                hero_btn_schools: "Найти школы",
+                levels_heading: "Уровни экзамена DSD",
+                dsd1_desc: "Проверяет базовые и средние навыки коммуникации на немецком языке. Подходит для поступления в Studienkolleg в Германии.",
+                dsd1_p1: "Чтение и Аудирование",
+                dsd1_p2: "Письмо (Эссе / Письмо другу)",
+                dsd1_p3: "Устная презентация проекта",
+                dsd2_desc: "Высокий академический уровень. Позволяет поступать напрямую в высшие учебные заведения Германии без дополнительных языковых экзаменов.",
+                dsd2_p1: "Сложные аргументированные тексты",
+                dsd2_p2: "Эссе с графиками и дискуссией",
+                dsd2_p3: "Устная дискуссия на академические темы",
+                schools_heading: "Школы DSD в Таджикистане",
+                schools_sub: "Список учебных заведений, где официально преподается программа DSD",
+                city_dushanbe: "Душанбе",
+                city_khujand: "Худжанд",
+                school_desc1: "Одна из ведущих школ с углубленным изучением немецкого языка и поддержкой ZfA.",
+                school_desc2: "Активный участник языковых олимпиад и проектов обмена DSD.",
+                school_desc3: "Центр подготовки к экзаменам DSD I и DSD II на севере страны.",
+                redemittel_heading: "Каталог фраз (Redemittel)",
+                redemittel_sub: "Полезные речевые обороты для успешной сдачи письменной и устной части",
+                tab_intro: "Введение",
+                tab_opinion: "Мнение",
+                tab_proscons: "Плюсы и минусы",
+                essay_heading: "Тренажер Эссе (Schriftliche Kommunikation)",
+                essay_sub: "Напишите эссе на время. Система зафиксирует затраченные минуты.",
+                essay_timer_label: "Осталось времени",
+                essay_topic_label: "Выберите тему эссе:",
+                topic_1: "Soll man Handys in der Schule verbieten? (Стоит ли запретить телефоны в школе?)",
+                topic_2: "Ist Sportunterricht wirklich wichtig? (Действительно ли важны уроки физкультуры?)",
+                topic_3: "Vorteile und Nachteile von Social Media (Плюсы и минусы социальных сетей)",
+                essay_start_btn: "Начать экзамен (Запустить таймер)",
+                essay_submit_btn: "Сдать работу",
+                faq_heading: "Часто задаваемые вопросы",
+                faq_q1: "Сколько стоит сдача экзамена DSD?",
+                faq_a1: "Для учеников официальных DSD-школ экзамен абсолютно бесплатен, так как поддерживается Федеративной Республикой Германия.",
+                faq_q2: "Можно ли поступить в немецкий вуз с DSD I?",
+                faq_a2: "DSD I дает право на поступление в Studienkolleg (довузовскую подготовку). Для прямого поступления в университет необходим DSD II уровня B2/C1.",
+                modal_pending_title: "Заявка на рассмотрении",
+                modal_pending_desc: "Ваш аккаунт ожидает одобрения преподавателем или администратором сайта.",
+                admin_panel_title: "Панель управления",
+                admin_requests: "Заявки пользователей:",
+                modal_close: "Закрыть"
+            },
+            de: {
+                nav_title: "Tadschikistan",
+                nav_subtitle: "Deutsches Sprachdiplom",
+                menu_about: "Über uns",
+                menu_levels: "Niveaus",
+                menu_schools: "Schulen",
+                menu_redemittel: "Redemittel",
+                menu_essay: "Aufsatz-Trainer",
+                menu_faq: "FAQ",
+                login_btn: "Anmelden",
+                logout_btn: "Abmelden",
+                hero_badge: "Offizielles Programm",
+                hero_title: "Deutsches Sprachdiplom (DSD) in Tadschikistan",
+                hero_desc: "Der kostenlose Weg zur Hochschulreife in Deutschland für Schüler in Tadschikistan. Sprache lernen, Prüfungen bestehen und in Europa studieren.",
+                hero_btn_train: "Training starten",
+                hero_btn_schools: "Schulen finden",
+                levels_heading: "DSD-Prüfungsstufen",
+                dsd1_desc: "Überprüft grundlegende und mittlere Deutschkenntnisse. Geeignet für das Studienkolleg in Deutschland.",
+                dsd1_p1: "Lesen und Hören",
+                dsd1_p2: "Schreiben (Aufsatz / Brief)",
+                dsd1_p3: "Mündliche Projektpräsentation",
+                dsd2_desc: "Hohes akademisches Niveau. Ermöglicht den direkten Zugang zu deutschen Universitäten ohne zusätzliche Sprachtests.",
+                dsd2_p1: "Komplexe argumentierende Texte",
+                dsd2_p2: "Aufsatz mit Grafik und Diskussion",
+                dsd2_p3: "Mündliche Diskussion zu akademischen Themen",
+                schools_heading: "DSD-Schulen in Tadschikistan",
+                schools_sub: "Liste der Bildungseinrichtungen mit offiziellem DSD-Programm",
+                city_dushanbe: "Duschanbe",
+                city_khujand: " Chudschand",
+                school_desc1: "Eine der führenden Schulen mit vertieftem Deutschunterricht und ZfA-Unterstützung.",
+                school_desc2: "Aktiver Teilnehmer an Spracholympiaden und DSD-Austauschprogrammen.",
+                school_desc3: "Vorbereitungszentrum für DSD I und DSD II im Norden des Landes.",
+                redemittel_heading: "Redemittel-Katalog",
+                redemittel_sub: "Nützliche Redewendungen für den erfolgreichen schriftlichen und mündlichen Teil",
+                tab_intro: "Einleitung",
+                tab_opinion: "Meinung",
+                tab_proscons: "Vor- und Nachteile",
+                essay_heading: "Schriftliche Kommunikation (Trainer)",
+                essay_sub: "Schreiben Sie einen Aufsatz unter Zeitdruck. Die Zeit wird automatisch erfasst.",
+                essay_timer_label: "Verbleibende Zeit",
+                essay_topic_label: "Thema auswählen:",
+                topic_1: "Soll man Handys in der Schule verbieten?",
+                topic_2: "Ist Sportunterricht wirklich wichtig?",
+                topic_3: "Vorteile und Nachteile von Social Media",
+                essay_start_btn: "Prüfung starten (Timer)",
+                essay_submit_btn: "Arbeit abgeben",
+                faq_heading: "Häufig gestellte Fragen",
+                faq_q1: "Wie viel kostet die DSD-Prüfung?",
+                faq_a1: "Für Schüler offizieller DSD-Schulen ist die Prüfung völlig kostenlos, da sie von der Bundesrepublik Deutschland unterstützt wird.",
+                faq_q2: "Kann man mit DSD I in Deutschland studieren?",
+                faq_a2: "DSD I berechtigt zum Besuch des Studienkollegs. Für das direkte Universitätsstudium ist DSD II (B2/C1) erforderlich.",
+                modal_pending_title: "Antrag in Bearbeitung",
+                modal_pending_desc: "Ihr Konto wartet auf die Freigabe durch den Lehrer oder Administrator.",
+                admin_panel_title: "Administrationspanel",
+                admin_requests: "Benutzeranfragen:",
+                modal_close: "Schließen"
+            },
+            tj: {
+                nav_title: "Тоҷикистон",
+                nav_subtitle: "Дипломи забони олмонӣ",
+                menu_about: "Дар бораи лоиҳа",
+                menu_levels: "Сатҳҳо",
+                menu_schools: "Мактабҳо",
+                menu_redemittel: "Redemittel",
+                menu_essay: "Тренажери Иншо",
+                menu_faq: "Саволҳо",
+                login_btn: "Ворид шудан",
+                logout_btn: "Баромадан",
+                hero_badge: "Барномаи расмӣ",
+                hero_title: "Дипломи забони олмонӣ (DSD) дар Тоҷикистон",
+                hero_desc: "Роҳи ройгон ба таҳсили олӣ дар Олмон барои хонандагони Тоҷикистон. Замон омӯзед ва ба донишгоҳҳои Аврупо дохил шавед.",
+                hero_btn_train: "Оғози тамрин",
+                hero_btn_schools: "Ёфтани мактабҳо",
+                levels_heading: "Сатҳҳои имтиҳони DSD",
+                dsd1_desc: "Маҳорати асосии муошират бо забони олмониро месанҷад. Барои дохил шудан ба Studienkolleg дар Олмон мувофиқ аст.",
+                dsd1_p1: "Хондан ва шунидан",
+                dsd1_p2: "Навиштан (Иншо / Мактуб)",
+                dsd1_p3: "Пешниҳоди шифоҳии лоиҳа",
+                dsd2_desc: "Сатҳи баланди академикӣ. Имкон медиҳад, ки бе имтиҳоноти иловагӣ мустақиман ба донишгоҳҳои Олмон дохил шавед.",
+                dsd2_p1: "Матнҳои мураккаби далелнок",
+                dsd2_p2: "Иншо бо график ва муҳокима",
+                dsd2_p3: "Муҳокимаи шифоҳӣ оид ба мавзӯъҳои академикӣ",
+                schools_heading: "Мактабҳои DSD дар Тоҷикистон",
+                schools_sub: "Рӯйхати муассисаҳои таълимӣ бо барномаи расмии DSD",
+                city_dushanbe: "Душанбе",
+                city_khujand: "Хуҷанд",
+                school_desc1: "Яке аз мактабҳои пешқадам бо омӯзиши амиқи забони олмонӣ ва дастгирии ZfA.",
+                school_desc2: "Иштирокчии фаъоли олимпиадаҳо ва лоиҳаҳои мубодилаи DSD.",
+                school_desc3: "Маркази омодагӣ ба имтиҳоноти DSD I ва DSD II дар шимоли кишвар.",
+                redemittel_heading: "Каталоги ибораҳо (Redemittel)",
+                redemittel_sub: "Ибораҳои муфид барои қисми хаттӣ ва шифоҳӣ",
+                tab_intro: "Муқаддима",
+                tab_opinion: "Андеша",
+                tab_proscons: "Мусбат ва манфӣ",
+                essay_heading: "Тренажери Иншо (Schriftliche Kommunikation)",
+                essay_sub: "Иншоро дар вақти муайян нависед. Система вақти сарфшударо қайд мекунад.",
+                essay_timer_label: "Вақти боқимонда",
+                essay_topic_label: "Интихоби мавзӯи иншо:",
+                topic_1: "Soll man Handys in der Schule verbieten?",
+                topic_2: "Ist Sportunterricht wirklich wichtig?",
+                topic_3: "Vorteile und Nachteile von Social Media",
+                essay_start_btn: "Оғози имтиҳон (Таймер)",
+                essay_submit_btn: "Супурдани кор",
+                faq_heading: "Саволҳои сершумор",
+                faq_q1: "Супурдани имтиҳони DSD чанд пул аст?",
+                faq_a1: "Барои хонандагони мактабҳои расмии DSD имтиҳон комилан ройгон аст.",
+                faq_q2: "Оё бо DSD I ба донишгоҳи Олмон рафтан мумкин аст?",
+                faq_a2: "DSD I ҳуқуқи таҳсил дар Studienkolleg-ро медиҳад. Барои донишгоҳ DSD II лозим аст.",
+                modal_pending_title: "Ариза дар барраси",
+                modal_pending_desc: "Ҳисоби шумо интизори тасдиқи омӯзгор ё мудир аст.",
+                admin_panel_title: "Лавҳаи идоракунӣ",
+                admin_requests: "Аризаҳои корбарон:",
+                modal_close: "Пӯшидан"
+            },
+            en: {
+                nav_title: "Tajikistan",
+                nav_subtitle: "Deutsches Sprachdiplom",
+                menu_about: "About",
+                menu_levels: "Levels",
+                menu_schools: "Schools",
+                menu_redemittel: "Redemittel",
+                menu_essay: "Essay Trainer",
+                menu_faq: "FAQ",
+                login_btn: "Login",
+                logout_btn: "Logout",
+                hero_badge: "Official Program",
+                hero_title: "German Language Diploma (DSD) in Tajikistan",
+                hero_desc: "The free path to higher education in Germany for students in Tajikistan. Learn the language, pass exams, and study in Europe.",
+                hero_btn_train: "Start Training",
+                hero_btn_schools: "Find Schools",
+                levels_heading: "DSD Exam Levels",
+                dsd1_desc: "Tests basic and intermediate German communication skills. Suitable for Studienkolleg in Germany.",
+                dsd1_p1: "Reading and Listening",
+                dsd1_p2: "Writing (Essay / Letter)",
+                dsd1_p3: "Oral Project Presentation",
+                dsd2_desc: "High academic level. Allows direct entry into German universities without additional language tests.",
+                dsd2_p1: "Complex argumentative texts",
+                dsd2_p2: "Essay with charts and discussion",
+                dsd2_p3: "Oral discussion on academic topics",
+                schools_heading: "DSD Schools in Tajikistan",
+                schools_sub: "List of educational institutions with the official DSD program",
+                city_dushanbe: "Dushanbe",
+                city_khujand: "Khujand",
+                school_desc1: "One of the leading schools with in-depth German learning and ZfA support.",
+                school_desc2: "Active participant in language Olympiads and DSD exchange projects.",
+                school_desc3: "Preparation center for DSD I and DSD II in the north of the country.",
+                redemittel_heading: "Redemittel Catalog",
+                redemittel_sub: "Useful phrases for successful written and oral parts",
+                tab_intro: "Introduction",
+                tab_opinion: "Opinion",
+                tab_proscons: "Pros & Cons",
+                essay_heading: "Essay Trainer (Schriftliche Kommunikation)",
+                essay_sub: "Write an essay under time pressure. The system tracks your time.",
+                essay_timer_label: "Time Remaining",
+                essay_topic_label: "Select Essay Topic:",
+                topic_1: "Soll man Handys in der Schule verbieten?",
+                topic_2: "Ist Sportunterricht wirklich wichtig?",
+                topic_3: "Vorteile und Nachteile von Social Media",
+                essay_start_btn: "Start Exam (Timer)",
+                essay_submit_btn: "Submit Work",
+                faq_heading: "Frequently Asked Questions",
+                faq_q1: "How much does the DSD exam cost?",
+                faq_a1: "For students of official DSD schools, the exam is completely free as it is supported by the Federal Republic of Germany.",
+                faq_q2: "Can I study in Germany with DSD I?",
+                faq_a2: "DSD I qualifies you for Studienkolleg. Direct university admission requires DSD II (B2/C1).",
+                modal_pending_title: "Application Pending",
+                modal_pending_desc: "Your account is awaiting approval by the teacher or administrator.",
+                admin_panel_title: "Admin Panel",
+                admin_requests: "User Requests:",
+                modal_close: "Close"
+            }
+        };
+
+        const redemittelData = {
+            intro: [
+                { de: "Das Thema des Textes lautet...", ru: "Тема текста...", tj: "Мавзӯи матн...", en: "The topic of the text is..." },
+                { de: "Heutzutage diskutiert man oft über...", ru: "В наши дни часто дискутируют о...", tj: "Имрӯзҳо одатан дар бораи... муҳокима мекунанд", en: "Nowadays people often discuss..." },
+                { de: "Im Folgenden möchte ich meine Meinung zu diesem Thema äußern.", ru: "Ниже я хотел бы высказать свое мнение по этой теме.", tj: "Дар зер ман мехоҳам фикри худро баён кунам.", en: "Below I would like to express my opinion." }
+            ],
+            opinion: [
+                { de: "Meiner Ansicht nach...", ru: "По моему мнению...", tj: "Ба андешаи ман...", en: "In my opinion..." },
+                { de: "Ich bin der Meinung, dass...", ru: "Я придерживаюсь мнения, что...", tj: "Ман чунин мешуморам, ки...", en: "I am of the opinion that..." },
+                { de: "Einerseits..., andererseits...", ru: "С одной стороны..., с другой стороны...", tj: "Аз як тараф..., аз тарафи дигар...", en: "On the one hand..., on the other hand..." }
+            ],
+            proscons: [
+                { de: "Ein großer Vorteil ist, dass...", ru: "Большим преимуществом является то, что...", tj: "Бартарии калон он аст, ки...", en: "A major advantage is that..." },
+                { de: "Ein weiterer Nachteil ist...", ru: "Еще одним недостатком является...", tj: "Камбудии дигар ин аст, ки...", en: "Another disadvantage is..." },
+                { de: "Dafür spricht, dass...", ru: "За это говорит то, что...", tj: "Ба фоидаи ин он шаҳодат медиҳад, ки...", en: "Arguments in favor include that..." }
+            ]
+        };
+
+        function changeLanguage(lang) {
+            document.querySelectorAll("[data-i18n]").forEach(el => {
+                const key = el.getAttribute("data-i18n");
+                if (translations[lang] && translations[lang][key]) {
+                    el.innerText = translations[lang][key];
+                }
+            });
+            // Перерисовываем активные Redemittel на выбранном языке
+            const activeTab = document.querySelector(".redem-tab.bg-dsdDark");
+            if(activeTab) {
+                // Определяем категорию по тексту кнопки или классам
+                let cat = 'intro';
+                if(activeTab.innerText.includes('Мнение') || activeTab.innerText.includes('Meinung') || activeTab.innerText.includes('Андеша') || activeTab.innerText.includes('Opinion')) cat = 'opinion';
+                if(activeTab.innerText.includes('Плюсы') || activeTab.innerText.includes('Vor-') || activeTab.innerText.includes('Мусбат') || activeTab.innerText.includes('Pros')) cat = 'proscons';
+                renderRedemittel(cat, lang);
+            }
+        }
+
+        function renderRedemittel(category, lang) {
+            const container = document.getElementById("redemContent");
+            const items = redemittelData[category];
+            let html = '<div class="space-y-4">';
+            items.forEach(item => {
+                const text = item[lang] || item['ru'];
+                html += `<div class="bg-gray-50 p-3 rounded border border-gray-200 font-medium text-gray-800">${text}</div>`;
+            });
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        window.switchRedemittel = function(category, btn) {
+            document.querySelectorAll(".redem-tab").forEach(b => {
+                b.classList.remove("bg-dsdDark", "text-white");
+                b.classList.add("bg-gray-200", "text-gray-700");
+            });
+            btn.classList.remove("bg-gray-200", "text-gray-700");
+            btn.classList.add("bg-dsdDark", "text-white");
+
+            const currentLang = document.getElementById("langSelect").value;
+            renderRedemittel(category, currentLang);
+        };
+
+        // Инициализация при загрузке
+        window.onload = function() {
+            renderRedemittel('intro', 'ru');
+        };
+    </script>
+</body>
+</html>
