@@ -42,12 +42,12 @@
                 <a href="#schools" class="hover:text-dsdGold transition" data-i18n="menu_schools">Школы</a>
                 <a href="#redemittel" class="hover:text-dsdGold transition" data-i18n="menu_redemittel">Redemittel</a>
                 <a href="#essay-trainer" class="hover:text-dsdGold transition text-dsdGold font-semibold" data-i18n="menu_essay">Тренажер Эссе</a>
+                <a href="#chats-section" class="hover:text-dsdGold transition font-semibold" data-i18n="menu_chats">Чаты</a>
                 <a href="#faq" class="hover:text-dsdGold transition" data-i18n="menu_faq">FAQ</a>
             </div>
 
             <!-- Правая панель: Смена языка и авторизация -->
             <div class="flex items-center space-x-4">
-                <!-- Выпадающий список языков -->
                 <select id="langSelect" onchange="changeLanguage(this.value)" class="bg-gray-800 text-white text-sm rounded px-2 py-1 border border-gray-700 focus:outline-none focus:border-dsdGold cursor-pointer">
                     <option value="ru">🇷🇺 Русский</option>
                     <option value="de">🇩🇪 Deutsch</option>
@@ -55,20 +55,17 @@
                     <option value="en">🇬🇧 English</option>
                 </select>
 
-                <!-- Кнопка авторизации Google -->
                 <div id="authContainer">
                     <button id="loginBtn" onclick="loginWithGoogle()" class="bg-white text-gray-900 px-3 py-1.5 rounded text-sm font-medium hover:bg-gray-100 transition flex items-center space-x-2 shadow">
                         <i class="fab fa-google text-red-500"></i>
                         <span data-i18n="login_btn">Войти</span>
                     </button>
                     <div id="userInfo" class="hidden flex items-center space-x-3">
-                        <!-- Кнопка панели учителя (скрыта по умолчанию) -->
                         <button id="teacherPanelBtn" onclick="openTeacherModal()" class="hidden bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1.5 rounded font-semibold transition flex items-center space-x-1">
-                            <i class="fas fa-chalkboard-teacher"></i> <span>Панель учителя</span>
+                            <i class="fas fa-chalkboard-teacher"></i> <span data-i18n="btn_teacher">Учитель</span>
                         </button>
-                        <!-- Кнопка панели главного админа (скрыта по умолчанию) -->
                         <button id="adminPanelBtn" onclick="openAdminModal()" class="hidden bg-purple-600 hover:bg-purple-700 text-white text-xs px-3 py-1.5 rounded font-semibold transition flex items-center space-x-1">
-                            <i class="fas fa-user-shield"></i> <span>Супер-админ</span>
+                            <i class="fas fa-user-shield"></i> <span data-i18n="btn_admin">Админ</span>
                         </button>
 
                         <img id="userAvatar" src="" alt="Avatar" class="w-8 h-8 rounded-full border border-dsdGold">
@@ -83,11 +80,11 @@
     <main class="flex-grow">
 
         <!-- Герой-секция -->
-        <section class="bg-gradient-to-r from-gray-900 via-gray-800 to-dsdDark text-white py-16 px-4 text-center">
+        <section id="about" class="bg-gradient-to-r from-gray-900 via-gray-800 to-dsdDark text-white py-16 px-4 text-center">
             <div class="max-w-4xl mx-auto">
                 <span class="bg-dsdRed text-white text-xs uppercase px-3 py-1 rounded-full font-bold tracking-widest inline-block mb-4" data-i18n="hero_badge">Официальная программа</span>
                 <h1 class="text-4xl md:text-5xl font-extrabold mb-6" data-i18n="hero_title">Немецкий языковой диплом (DSD) в Таджикистане</h1>
-                <p class="text-lg text-gray-300 mb-8 max-w-2xl mx-auto" data-i18n="hero_desc">Бесплатный путь к высшему образованию в Германии для школьников Таджикистана. Учите язык, сдавайте экзамены и поступайте в вузы Европы.</p>
+                <p class="text-lg text-gray-300 mb-8 max-w-2xl mx-auto" data-i18n="hero_desc">Бесплатный путь к высшему образованию в Германии для школьников Таджикистана.</p>
                 <div class="flex justify-center space-x-4">
                     <a href="#essay-trainer" class="bg-dsdGold text-gray-900 font-bold px-6 py-3 rounded-lg shadow-lg hover:bg-yellow-400 transition" data-i18n="hero_btn_train">Начать тренировку</a>
                     <a href="#schools" class="bg-transparent border-2 border-white text-white font-bold px-6 py-3 rounded-lg hover:bg-white hover:text-gray-900 transition" data-i18n="hero_btn_schools">Найти школы</a>
@@ -95,7 +92,7 @@
             </div>
         </section>
 
-        <!-- Модальное окно статуса пользователя / Заявки -->
+        <!-- Модалка ожидания -->
         <div id="statusModal" class="hidden fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 p-4">
             <div class="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 text-center">
                 <div id="statusPending" class="hidden">
@@ -107,7 +104,7 @@
             </div>
         </div>
 
-        <!-- Модальное окно Панели Учителя -->
+        <!-- Модалка учителя -->
         <div id="teacherModal" class="hidden fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 p-4">
             <div class="bg-white rounded-xl shadow-2xl max-w-2xl w-full p-6 text-left">
                 <div class="flex justify-between items-center mb-4">
@@ -116,90 +113,92 @@
                 </div>
                 <div class="mb-6">
                     <h4 class="font-semibold text-sm mb-2 text-gray-700">Заявки учеников на доступ:</h4>
-                    <div id="teacherRequestsList" class="space-y-2 text-sm max-h-48 overflow-y-auto bg-gray-50 p-3 rounded border">
-                        <!-- Динамический список заявок для учителя -->
-                    </div>
+                    <div id="teacherRequestsList" class="space-y-2 text-sm max-h-48 overflow-y-auto bg-gray-50 p-3 rounded border"></div>
                 </div>
                 <div>
-                    <h4 class="font-semibold text-sm mb-2 text-gray-700">Сданные учениками эссе:</h4>
-                    <div id="essaysList" class="space-y-2 text-sm max-h-60 overflow-y-auto bg-gray-50 p-3 rounded border">
-                        <!-- Список эссе -->
-                    </div>
+                    <h4 class="font-semibold text-sm mb-2 text-gray-700">Сданные учениками эссе (с таймером):</h4>
+                    <div id="essaysList" class="space-y-2 text-sm max-h-60 overflow-y-auto bg-gray-50 p-3 rounded border"></div>
                 </div>
             </div>
         </div>
 
-        <!-- Модальное окно Супер-Админа -->
+        <!-- Модалка админа (с управлением возможностями учителей) -->
         <div id="adminModal" class="hidden fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 p-4">
             <div class="bg-white rounded-xl shadow-2xl max-w-2xl w-full p-6 text-left">
                 <div class="flex justify-between items-center mb-4">
-                    <h3 class="text-xl font-bold text-purple-600"><i class="fas fa-user-shield mr-2"></i>Панель Супер-Админа (Samir)</h3>
+                    <h3 class="text-xl font-bold text-purple-600"><i class="fas fa-user-shield mr-2"></i>Панель Супер-Админа</h3>
                     <button onclick="closeAdminModal()" class="text-gray-500 hover:text-gray-800"><i class="fas fa-times text-lg"></i></button>
                 </div>
-                <p class="text-xs text-gray-500 mb-4">Вы можете назначать пользователей учителями или одобрять их в систему.</p>
+                <p class="text-xs text-gray-500 mb-4">Назначайте пользователей преподавателями и управляйте их возможностями (включайте/выключайте права доступа).</p>
                 <div class="mb-4">
-                    <h4 class="font-semibold text-sm mb-2 text-gray-700">Все пользователи в системе:</h4>
-                    <div id="allUsersList" class="space-y-2 text-sm max-h-64 overflow-y-auto bg-gray-50 p-3 rounded border">
-                        <!-- Список пользователей для админа -->
-                    </div>
+                    <h4 class="font-semibold text-sm mb-2 text-gray-700">Все пользователи и учителя в системе:</h4>
+                    <div id="allUsersList" class="space-y-2 text-sm max-h-64 overflow-y-auto bg-gray-50 p-3 rounded border"></div>
                 </div>
             </div>
         </div>
 
-        <!-- Уровни DSD -->
+        <!-- Секция Уровни -->
         <section id="levels" class="py-16 max-w-7xl mx-auto px-4">
             <h2 class="text-3xl font-bold text-center mb-12" data-i18n="levels_heading">Уровни экзамена DSD</h2>
             <div class="grid md:grid-cols-2 gap-8">
-                <!-- DSD I -->
                 <div class="bg-white p-8 rounded-xl shadow-md border-t-4 border-dsdRed">
-                    <div class="flex justify-between items-center mb-4">
-                        <h3 class="text-2xl font-bold">DSD I</h3>
-                        <span class="bg-red-100 text-dsdRed text-xs font-bold px-3 py-1 rounded-full">A2 / B1</span>
-                    </div>
-                    <p class="text-gray-600 mb-4" data-i18n="dsd1_desc">Проверяет базовые и средние навыки коммуникации на немецком языке. Подходит для поступления в Studienkolleg в Германии.</p>
+                    <h3 class="text-2xl font-bold mb-4">DSD I</h3>
+                    <p class="text-gray-600" data-i18n="dsd1_desc">Проверяет базовые и средние навыки коммуникации на немецком языке.</p>
                 </div>
-                <!-- DSD II -->
                 <div class="bg-white p-8 rounded-xl shadow-md border-t-4 border-dsdGold">
-                    <div class="flex justify-between items-center mb-4">
-                        <h3 class="text-2xl font-bold">DSD II</h3>
-                        <span class="bg-yellow-100 text-yellow-800 text-xs font-bold px-3 py-1 rounded-full">B2 / C1</span>
-                    </div>
-                    <p class="text-gray-600 mb-4" data-i18n="dsd2_desc">Высокий академический уровень. Позволяет поступать напрямую в высшие учебные заведения Германии без дополнительных языковых экзаменов.</p>
+                    <h3 class="text-2xl font-bold mb-4">DSD II</h3>
+                    <p class="text-gray-600" data-i18n="dsd2_desc">Высокий академический уровень для поступления в немецкие вузы.</p>
                 </div>
             </div>
         </section>
 
-        <!-- Школы-партнеры -->
+        <!-- Школы -->
         <section id="schools" class="bg-gray-100 py-16 px-4">
             <div class="max-w-7xl mx-auto">
-                <h2 class="text-3xl font-bold text-center mb-4" data-i18n="schools_heading">Школы DSD в Таджикистане</h2>
-                <p class="text-center text-gray-600 mb-8" data-i18n="schools_sub">Список учебных заведений, где официально преподается программа DSD</p>
+                <h2 class="text-3xl font-bold text-center mb-8" data-i18n="schools_heading">Школы DSD в Таджикистане</h2>
                 <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-6">
                     <div class="bg-white p-6 rounded-lg shadow">
-                        <span class="text-xs text-dsdRed font-bold uppercase" data-i18n="city_dushanbe">Душанбе</span>
-                        <h4 class="font-bold text-lg mt-1">Гимназия № 53</h4>
-                    </div>
-                    <div class="bg-white p-6 rounded-lg shadow">
-                        <span class="text-xs text-dsdRed font-bold uppercase" data-i18n="city_dushanbe">Душанбе</span>
-                        <h4 class="font-bold text-lg mt-1">Школа-интернат для одаренных детей</h4>
-                    </div>
-                    <div class="bg-white p-6 rounded-lg shadow">
-                        <span class="text-xs text-dsdRed font-bold uppercase" data-i18n="city_khujand">Худжанд</span>
-                        <h4 class="font-bold text-lg mt-1">Гимназия им. Пушкина</h4>
+                        <h4 class="font-bold text-lg">Гимназия № 53</h4>
+                        <p class="text-sm text-gray-600 mt-2">Душанбе</p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Каталог Redemittel -->
+        <!-- Redemittel -->
         <section id="redemittel" class="py-16 max-w-7xl mx-auto px-4">
-            <h2 class="text-3xl font-bold text-center mb-4" data-i18n="redemittel_heading">Каталог фраз (Redemittel)</h2>
-            <div class="flex justify-center space-x-2 mb-6 flex-wrap gap-2">
-                <button onclick="switchRedemittel('intro', this)" class="redem-tab px-4 py-2 bg-dsdDark text-white rounded-lg text-sm font-semibold transition" data-i18n="tab_intro">Введение</button>
-                <button onclick="switchRedemittel('opinion', this)" class="redem-tab px-4 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm font-semibold transition hover:bg-gray-300" data-i18n="tab_opinion">Мнение</button>
-                <button onclick="switchRedemittel('proscons', this)" class="redem-tab px-4 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm font-semibold transition hover:bg-gray-300" data-i18n="tab_proscons">Плюсы и минусы</button>
+            <h2 class="text-3xl font-bold text-center mb-6" data-i18n="redemittel_heading">Каталог фраз (Redemittel)</h2>
+            <div class="flex justify-center space-x-2 mb-6">
+                <button onclick="switchRedemittel('intro', this)" class="redem-tab px-4 py-2 bg-dsdDark text-white rounded-lg text-sm font-semibold">Введение</button>
             </div>
             <div id="redemContent" class="bg-white p-6 rounded-xl shadow-md max-w-3xl mx-auto"></div>
+        </section>
+
+        <!-- ЧАТЫ -->
+        <section id="chats-section" class="py-16 max-w-7xl mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-2" data-i18n="chats_heading">Учебные чаты и группы</h2>
+            <p class="text-center text-gray-600 mb-8" data-i18n="chats_sub">Общайтесь с одноклассниками и учителями</p>
+            
+            <div class="bg-white rounded-xl shadow-lg border border-gray-200 grid md:grid-cols-3 overflow-hidden h-[500px]">
+                <div class="border-r border-gray-200 p-4 flex flex-col bg-gray-50">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-gray-700" data-i18n="my_chats">Чаты</h3>
+                        <button onclick="createNewChatModal()" class="bg-dsdDark text-white text-xs px-2.5 py-1.5 rounded hover:bg-gray-800"><i class="fas fa-plus"></i></button>
+                    </div>
+                    <div id="chatsList" class="flex-grow overflow-y-auto space-y-2"></div>
+                </div>
+
+                <div class="md:col-span-2 flex flex-col bg-gray-100">
+                    <div id="activeChatHeader" class="bg-white p-4 border-b border-gray-200 font-bold text-gray-800">
+                        Выберите чат для начала общения
+                    </div>
+                    <div id="messagesContainer" class="flex-grow p-4 overflow-y-auto space-y-3 flex flex-col"></div>
+                    <div class="bg-white p-3 border-t border-gray-200 flex space-x-2">
+                        <input id="messageInput" type="text" placeholder="Введите сообщение..." class="flex-grow border rounded px-3 py-2 text-sm focus:outline-none focus:border-dsdDark">
+                        <button onclick="sendChatMessage()" class="bg-dsdDark text-white px-4 py-2 rounded text-sm hover:bg-gray-800"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
         </section>
 
         <!-- Тренажер Эссе с таймером -->
@@ -243,6 +242,17 @@
             </div>
         </section>
 
+        <!-- Часто задаваемые вопросы -->
+        <section id="faq" class="py-16 max-w-4xl mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12" data-i18n="faq_heading">Часто задаваемые вопросы</h2>
+            <div class="space-y-4">
+                <div class="bg-white p-6 rounded-lg shadow-md border border-gray-200">
+                    <h3 class="font-bold text-lg mb-2" data-i18n="faq_q1">Сколько стоит сдача экзамена DSD?</h3>
+                    <p class="text-gray-600 text-sm" data-i18n="faq_a1">Для учеников официальных DSD-школ экзамен абсолютно бесплатен.</p>
+                </div>
+            </div>
+        </section>
+
     </main>
 
     <!-- Footer -->
@@ -252,12 +262,11 @@
         </div>
     </footer>
 
-    <!-- Firebase SDK и Логика -->
+    <!-- Firebase и Логика -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-        import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
         import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, collection, getDocs, updateDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, setDoc, collection, getDocs, updateDoc, addDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBT5zY9GkLfib88SRDGINZf4NN5gxPjBto",
@@ -265,105 +274,88 @@
             projectId: "dsd-tadshikistan",
             storageBucket: "dsd-tadshikistan.firebasestorage.app",
             messagingSenderId: "297111582783",
-            appId: "1:297111582783:web:639b7e4165d441fa70a08a",
-            measurementId: "G-1MZ3H9Z0LF"
+            appId: "1:297111582783:web:639b7e4165d441fa70a08a"
         };
 
         const app = initializeApp(firebaseConfig);
-        const analytics = getAnalytics(app);
         const auth = getAuth(app);
         const db = getFirestore(app);
         const provider = new GoogleAuthProvider();
-
         const SUPER_ADMIN_EMAIL = "samirdv888@gmail.com";
+
+        let currentActiveChatId = null;
+        let unsubscribeMessages = null;
+        let userRole = "guest";
+        let teacherEnabled = true;
 
         window.loginWithGoogle = async function() {
             try {
                 const result = await signInWithPopup(auth, provider);
-                const user = result.user;
-                await checkAndCreateUserInFirestore(user);
-            } catch (error) {
-                console.error("Ошибка входа:", error);
-            }
+                await checkAndCreateUserInFirestore(result.user);
+            } catch (e) { console.error(e); }
         };
 
         window.logout = function() {
-            signOut(auth).then(() => {
-                document.getElementById("loginBtn").classList.remove("hidden");
-                document.getElementById("userInfo").classList.add("hidden");
-                document.getElementById("teacherPanelBtn").classList.add("hidden");
-                document.getElementById("adminPanelBtn").classList.add("hidden");
-            });
+            signOut(auth).then(() => location.reload());
         };
 
         async function checkAndCreateUserInFirestore(user) {
             const userRef = doc(db, "users", user.uid);
             const userSnap = await getDoc(userRef);
-
-            let role = "pending";
-            if (user.email === SUPER_ADMIN_EMAIL) {
-                role = "super_admin";
-            }
+            let role = user.email === SUPER_ADMIN_EMAIL ? "super_admin" : "pending";
+            let canTeach = true;
 
             if (!userSnap.exists()) {
-                await setDoc(userRef, {
-                    name: user.displayName,
-                    email: user.email,
-                    photo: user.photoURL,
-                    role: role,
-                    createdAt: new Date().toISOString()
-                });
+                await setDoc(userRef, { name: user.displayName, email: user.email, role: role, canTeach: canTeach });
             } else {
-                role = userSnap.data().role;
+                const data = userSnap.data();
+                role = data.role;
+                canTeach = data.canTeach !== undefined ? data.canTeach : true;
                 if (user.email === SUPER_ADMIN_EMAIL && role !== "super_admin") {
                     await updateDoc(userRef, { role: "super_admin" });
                     role = "super_admin";
                 }
             }
-
-            handleUserInterface(user, role);
+            userRole = role;
+            teacherEnabled = canTeach;
+            handleUserInterface(user, role, canTeach);
         }
 
-        function handleUserInterface(user, role) {
+        function handleUserInterface(user, role, canTeach) {
             document.getElementById("loginBtn").classList.add("hidden");
-            const userInfo = document.getElementById("userInfo");
-            userInfo.classList.remove("hidden");
+            document.getElementById("userInfo").classList.remove("hidden");
             document.getElementById("userAvatar").src = user.photoURL;
 
-            // Показываем кнопки в зависимости от роли
             if (role === "super_admin") {
                 document.getElementById("adminPanelBtn").classList.remove("hidden");
                 document.getElementById("teacherPanelBtn").classList.remove("hidden");
-            } else if (role === "teacher") {
+            } else if (role === "teacher" && canTeach) {
                 document.getElementById("teacherPanelBtn").classList.remove("hidden");
             } else if (role === "pending") {
                 document.getElementById("statusModal").classList.remove("hidden");
                 document.getElementById("statusPending").classList.remove("hidden");
             }
+            loadChats();
         }
 
-        window.closeModal = function() {
-            document.getElementById("statusModal").classList.add("hidden");
-        };
-
-        window.openTeacherModal = async function() {
+        window.closeModal = () => document.getElementById("statusModal").classList.add("hidden");
+        window.openTeacherModal = () => {
+            if (!teacherEnabled && userRole !== "super_admin") {
+                alert("Возможности учителя отключены администратором.");
+                return;
+            }
             document.getElementById("teacherModal").classList.remove("hidden");
-            await loadTeacherData();
+            loadTeacherData();
         };
-        window.closeTeacherModal = function() {
-            document.getElementById("teacherModal").classList.add("hidden");
-        };
-
-        window.openAdminModal = async function() {
+        window.closeTeacherModal = () => document.getElementById("teacherModal").classList.add("hidden");
+        
+        window.openAdminModal = () => {
             document.getElementById("adminModal").classList.remove("hidden");
-            await loadAdminData();
+            loadAdminData();
         };
-        window.closeAdminModal = function() {
-            document.getElementById("adminModal").classList.add("hidden");
-        };
+        window.closeAdminModal = () => document.getElementById("adminModal").classList.add("hidden");
 
         async function loadTeacherData() {
-            // Загрузка заявок
             const usersSnap = await getDocs(collection(db, "users"));
             const reqList = document.getElementById("teacherRequestsList");
             reqList.innerHTML = "";
@@ -379,7 +371,6 @@
                 }
             });
 
-            // Загрузка эссе
             const essaysSnap = await getDocs(collection(db, "essays"));
             const essayList = document.getElementById("essaysList");
             essayList.innerHTML = "";
@@ -388,7 +379,7 @@
                 essayList.innerHTML += `
                     <div class="bg-white p-3 rounded shadow border">
                         <p class="font-bold text-xs text-blue-600">${e.email} — Тема: ${e.topic}</p>
-                        <p class="text-xs text-gray-500">Время: ${e.timeSpent}</p>
+                        <p class="text-xs text-gray-500">Затрачено времени: ${e.timeSpent}</p>
                         <p class="text-sm mt-1 bg-gray-100 p-2 rounded">${e.text}</p>
                     </div>
                 `;
@@ -401,15 +392,17 @@
             allList.innerHTML = "";
             usersSnap.forEach((d) => {
                 const u = d.data();
+                const canTeach = u.canTeach !== false;
                 allList.innerHTML += `
                     <div class="flex justify-between items-center bg-white p-2 rounded shadow">
                         <div>
                             <span class="font-bold">${u.name}</span> (${u.email})<br>
-                            <span class="text-xs text-gray-500">Роль: <b>${u.role}</b></span>
+                            <span class="text-xs text-gray-500">Роль: <b>${u.role}</b> | Функции учителя: <b>${canTeach ? 'Включены' : 'Выключены'}</b></span>
                         </div>
-                        <div class="space-x-1">
+                        <div class="space-x-1 flex items-center">
                             ${u.role !== 'teacher' && u.role !== 'super_admin' ? `<button onclick="makeTeacher('${d.id}')" class="bg-blue-500 text-white text-xs px-2 py-1 rounded">Сделать учителем</button>` : ''}
-                            ${u.role === 'pending' ? `<button onclick="approveUser('${d.id}')" class="bg-green-500 text-white text-xs px-2 py-1 rounded">Одобрить</button>` : ''}
+                            ${u.role === 'teacher' ? `<button onclick="toggleTeacherAbility('${d.id}', ${!canTeach})" class="${canTeach ? 'bg-red-500' : 'bg-green-500'} text-white text-xs px-2 py-1 rounded">${canTeach ? 'Выключить функции' : 'Включить функции'}</button>` : ''}
+                            ${u.role === 'pending' ? `<button onclick="approveUser('${d.id}')" class="bg-green-600 text-white text-xs px-2 py-1 rounded">Одобрить</button>` : ''}
                         </div>
                     </div>
                 `;
@@ -418,28 +411,99 @@
 
         window.approveUser = async function(uid) {
             await updateDoc(doc(db, "users", uid), { role: "student" });
-            alert("Пользователь одобрен как ученик!");
+            alert("Пользователь одобрен!");
             loadTeacherData();
             loadAdminData();
         };
 
         window.makeTeacher = async function(uid) {
-            await updateDoc(doc(db, "users", uid), { role: "teacher" });
+            await updateDoc(doc(db, "users", uid), { role: "teacher", canTeach: true });
             alert("Пользователь назначен учителем!");
             loadAdminData();
         };
 
-        onAuthStateChanged(auth, async (user) => {
-            if (user) {
-                const userRef = doc(db, "users", user.uid);
-                const userSnap = await getDoc(userRef);
-                if (userSnap.exists()) {
-                    handleUserInterface(user, userSnap.data().role);
-                }
-            }
-        });
+        window.toggleTeacherAbility = async function(uid, status) {
+            await updateDoc(doc(db, "users", uid), { canTeach: status });
+            alert(`Функции учителя ${status ? 'включены' : 'выключены'}!`);
+            loadAdminData();
+        };
 
-        // Таймер эссе
+        async function loadChats() {
+            const user = auth.currentUser;
+            if (!user) return;
+
+            const chatsRef = collection(db, "chats");
+            const snapshot = await getDocs(chatsRef);
+            const chatsListEl = document.getElementById("chatsList");
+            chatsListEl.innerHTML = "";
+
+            snapshot.forEach((docSnap) => {
+                const chat = docSnap.data();
+                if (userRole === "super_admin" || userRole === "teacher" || (chat.members && chat.members.includes(user.uid))) {
+                    chatsListEl.innerHTML += `
+                        <div onclick="selectChat('${docSnap.id}', '${chat.name || "Личный чат"}')" class="p-3 bg-white hover:bg-gray-100 rounded cursor-pointer border shadow-sm">
+                            <p class="font-bold text-sm">${chat.name || "Диалог"}</p>
+                            <span class="text-xs text-gray-500">${chat.type === 'group' ? 'Группа' : 'Личный'}</span>
+                        </div>
+                    `;
+                }
+            });
+        }
+
+        window.selectChat = function(chatId, chatName) {
+            currentActiveChatId = chatId;
+            document.getElementById("activeChatHeader").innerText = chatName;
+            
+            if (unsubscribeMessages) unsubscribeMessages();
+
+            const msgRef = collection(db, "chats", chatId, "messages");
+            const q = query(msgRef, orderBy("timestamp", "asc"));
+
+            unsubscribeMessages = onSnapshot(q, (snapshot) => {
+                const container = document.getElementById("messagesContainer");
+                container.innerHTML = "";
+                snapshot.forEach((doc) => {
+                    const m = doc.data();
+                    container.innerHTML += `
+                        <div class="p-2 rounded max-w-xs ${m.senderUid === auth.currentUser.uid ? 'bg-blue-100 self-end' : 'bg-white self-start border'}">
+                            <span class="block text-[10px] font-bold text-gray-500">${m.senderName}</span>
+                            <p class="text-sm">${m.text}</p>
+                        </div>
+                    `;
+                });
+                container.scrollTop = container.scrollHeight;
+            });
+        }
+
+        window.sendChatMessage = async function() {
+            const input = document.getElementById("messageInput");
+            const text = input.value.trim();
+            if (!text || !currentActiveChatId) return;
+
+            const user = auth.currentUser;
+            await addDoc(collection(db, "chats", currentActiveChatId, "messages"), {
+                senderUid: user.uid,
+                senderName: user.displayName,
+                text: text,
+                timestamp: serverTimestamp()
+            });
+            input.value = "";
+        };
+
+        window.createNewChatModal = async function() {
+            const groupName = prompt("Введите название группы:");
+            if (!groupName) return;
+            const user = auth.currentUser;
+            await addDoc(collection(db, "chats"), {
+                type: "group",
+                name: groupName,
+                members: [user.uid],
+                createdAt: serverTimestamp()
+            });
+            loadChats();
+        };
+
+        // Экзаменационный таймер эссе
         let timerInterval = null;
         let timeLeft = 60 * 60;
         let startTime = 0;
@@ -490,13 +554,13 @@
             const currentUser = auth.currentUser;
             if (currentUser) {
                 try {
-                    await setDoc(doc(collection(db, "essays")), {
+                    await addDoc(collection(db, "essays"), {
                         uid: currentUser.uid,
                         email: currentUser.email,
                         topic: topic,
                         text: text,
                         timeSpent: `${minutesSpent} мин ${secondsSpent} сек`,
-                        submittedAt: new Date().toISOString()
+                        submittedAt: serverTimestamp()
                     });
                     alert(`Работа успешно сдана! Затрачено времени: ${minutesSpent} мин ${secondsSpent} сек.`);
                     location.reload();
@@ -507,78 +571,18 @@
                 alert("Пожалуйста, войдите в систему перед отправкой эссе!");
             }
         };
-    </script>
 
-    <!-- Перевод сайта -->
-    <script>
-        const translations = {
-            ru: {
-                nav_title: "Tajikistan",
-                nav_subtitle: "Deutsches Sprachdiplom",
-                menu_about: "О проекте",
-                menu_levels: "Уровни",
-                menu_schools: "Школы",
-                menu_redemittel: "Redemittel",
-                menu_essay: "Тренажер Эссе",
-                menu_faq: "FAQ",
-                login_btn: "Войти",
-                logout_btn: "Выйти",
-                hero_badge: "Официальная программа",
-                hero_title: "Немецкий языковой диплом (DSD) в Таджикистане",
-                hero_desc: "Бесплатный путь к высшему образованию в Германии для школьников Таджикистана.",
-                hero_btn_train: "Начать тренировку",
-                hero_btn_schools: "Найти школы",
-                levels_heading: "Уровни экзамена DSD",
-                schools_heading: "Школы DSD в Таджикистане",
-                schools_sub: "Список учебных заведений",
-                redemittel_heading: "Каталог фраз (Redemittel)",
-                tab_intro: "Введение",
-                tab_opinion: "Мнение",
-                tab_proscons: "Плюсы и минусы",
-                essay_heading: "Тренажер Эссе",
-                essay_sub: "Напишите эссе на время.",
-                essay_timer_label: "Осталось времени",
-                essay_topic_label: "Выберите тему:",
-                essay_start_btn: "Начать экзамен",
-                essay_submit_btn: "Сдать работу",
-                modal_pending_title: "Заявка на рассмотрении",
-                modal_pending_desc: "Ваш аккаунт ожидает одобрения преподавателем.",
-                modal_close: "Закрыть"
-            },
-            de: {
-                nav_title: "Tadschikistan",
-                nav_subtitle: "Deutsches Sprachdiplom",
-                login_btn: "Anmelden",
-                logout_btn: "Abmelden",
-                modal_pending_title: "Antrag in Bearbeitung",
-                modal_close: "Schließen"
-            },
-            tj: {
-                nav_title: "Тоҷикистон",
-                nav_subtitle: "Дипломи забони олмонӣ",
-                login_btn: "Ворид шудан",
-                logout_btn: "Баромадан",
-                modal_pending_title: "Ариза дар барраси",
-                modal_close: "Пӯшидан"
-            },
-            en: {
-                nav_title: "Tajikistan",
-                nav_subtitle: "Deutsches Sprachdiplom",
-                login_btn: "Login",
-                logout_btn: "Logout",
-                modal_pending_title: "Application Pending",
-                modal_close: "Close"
-            }
-        };
-
-        function changeLanguage(lang) {
-            document.querySelectorAll("[data-i18n]").forEach(el => {
-                const key = el.getAttribute("data-i18n");
-                if (translations[lang] && translations[lang][key]) {
-                    el.innerText = translations[lang][key];
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                const userSnap = await getDoc(doc(db, "users", user.uid));
+                if (userSnap.exists()) {
+                    const data = userSnap.data();
+                    userRole = data.role;
+                    teacherEnabled = data.canTeach !== false;
+                    handleUserInterface(user, userRole, teacherEnabled);
                 }
-            });
-        }
+            }
+        });
     </script>
 </body>
 </html>
